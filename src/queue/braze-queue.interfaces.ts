@@ -106,6 +106,19 @@ export interface BrazeJobLoggerOptions {
   sink?: (entry: BrazeJobLogEntry) => void;
 }
 
+/**
+ * Batches /users/track calls from every process that shares the queue, so
+ * Braze gets up to 75 objects per request instead of one.
+ */
+export interface BrazeBatchingOptions {
+  /** Defaults to true whenever this object is supplied. Set false to turn batching off. */
+  enabled?: boolean;
+  /** Objects per /users/track request. Default 75, Braze's maximum; higher values are capped to it. */
+  maxSize?: number;
+  /** How often, in ms, the shared buffer is flushed into batch jobs. Default 1000. */
+  maxWaitMs?: number;
+}
+
 export interface BrazeQueueModuleOptions {
   /**
    * Redis connection for BullMQ. Accepts an ioredis connection object
@@ -132,6 +145,15 @@ export interface BrazeQueueModuleOptions {
    * it runs, with no per-call wiring.
    */
   logging?: boolean | BrazeJobLoggerOptions;
+  /**
+   * On by default. `trackUser`, `logEvent`, `logOrderPlaced` and `track`
+   * (without purchases) are pushed to one Redis buffer shared by every process
+   * on this queue. Each second one process, holding a Redis lock, turns the
+   * buffer into `track` jobs of up to 75 objects, so each job is a single
+   * Braze request. Calls given per-call job options, `logPurchase`, and every
+   * other method still get a job of their own. `false` turns it off.
+   */
+  batching?: boolean | BrazeBatchingOptions;
 }
 
 export interface BrazeQueueModuleAsyncOptions
