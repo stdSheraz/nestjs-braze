@@ -12,6 +12,7 @@ describe('BrazeQueueService (producer)', () => {
     const service = new BrazeQueueService(queue, {
       connection: {} as any,
       defaultJobOptions,
+      batching: false,
     });
     return { service, add };
   }

@@ -20,6 +20,16 @@ export const DEFAULT_BRAZE_JOB_OPTIONS: JobsOptions = {
 };
 
 /**
+ * Batching defaults: on, up to 75 objects per /users/track request (Braze's
+ * maximum), with the shared buffer flushed every second.
+ */
+export const DEFAULT_BRAZE_BATCH_OPTIONS = {
+  enabled: true,
+  maxSize: 75,
+  maxWaitMs: 1000,
+};
+
+/**
  * Keys masked by default in logged request/response bodies. Matching ignores
  * case and `-`/`_`, so `api_key`, `apiKey` and `API-KEY` are all covered.
  * Braze payloads are mostly PII by nature — add `email`, `phone`, etc. via
